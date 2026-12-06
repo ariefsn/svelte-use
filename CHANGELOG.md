@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.2.2] - 2026-12-06
+
+### Fixed
+
+- `useIndexedDB` blocked other tabs: it never closed its connection, so `indexedDB.deleteDatabase()` or an open with a higher `version` waited forever, and every later open of that database, in any tab, queued behind it. The connection now closes on `versionchange` (and resets on `close`), and the next call reopens it
+- `useIndexedDB` sets `error` while its own open is blocked by another tab, instead of hanging silently
+- `useIndexedDB` no longer keeps a failed open promise; the next call tries again
+
 ## [1.2.1] - 2026-09-28
 
 ### Fixed
