@@ -5022,7 +5022,7 @@ theme.value;       // 'dark'`,
 		slug: 'use-indexed-db',
 		title: 'useIndexedDB',
 		description:
-			'Reactive IndexedDB utility with full CRUD, querying, and filtering. SSR-safe — all operations are no-ops on the server. Values survive page refreshes and browser restarts.',
+			'Reactive IndexedDB utility with full CRUD, querying, and filtering. SSR-safe — all operations are no-ops on the server. Values survive page refreshes and browser restarts. When another tab upgrades or deletes the database, the connection closes so that tab is not blocked, and the next call reopens it.',
 		usage: `import { useIndexedDB } from '@ariefsn/svelte-use';
 
 interface Note { id?: number; text: string; done: boolean }
@@ -5078,7 +5078,12 @@ const pending = await db.query((n) => !n.done); // Note[]`,
 				type: 'boolean',
 				description: '`true` while an async operation is in flight'
 			},
-			{ name: 'error', type: 'Error | null', description: 'Last error, or `null`' },
+			{
+				name: 'error',
+				type: 'Error | null',
+				description:
+					'Last error, or `null`. Also set while the open is blocked by an older connection in another tab'
+			},
 			{
 				name: 'add(record)',
 				type: 'Promise<IDBValidKey | undefined>',

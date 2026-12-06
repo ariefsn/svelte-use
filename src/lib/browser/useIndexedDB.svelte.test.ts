@@ -232,4 +232,52 @@ describe('useIndexedDB', () => {
 		cleanupA();
 		cleanupB();
 	});
+
+	test('deleteDatabase() is not blocked, and the next add() starts a new database', async () => {
+		const name = `idb-test-delete-${++dbSeq}`;
+		let db!: ReturnType<typeof useIndexedDB<Note>>;
+		const cleanup = $effect.root(() => {
+			db = useIndexedDB<Note>(name, 'notes');
+		});
+
+		await db.add({ text: 'Before', done: false });
+		await settle(indexedDB.deleteDatabase(name));
+
+		await db.add({ text: 'After', done: false });
+		expect(db.error).toBeNull();
+		expect(db.items.map((n) => n.text)).toEqual(['After']);
+
+		cleanup();
+	});
+
+	test('opening a higher version elsewhere is not blocked', async () => {
+		const name = `idb-test-upgrade-${++dbSeq}`;
+		let db!: ReturnType<typeof useIndexedDB<Note>>;
+		const cleanup = $effect.root(() => {
+			db = useIndexedDB<Note>(name, 'notes');
+		});
+
+		await db.add({ text: 'v1', done: false });
+		const request = indexedDB.open(name, 2);
+		await settle(request);
+		expect(request.result.version).toBe(2);
+		request.result.close();
+
+		cleanup();
+	});
 });
+
+// Resolves on success, fails the test on error or if the request is still pending after 2s.
+function settle(request: IDBRequest): Promise<void> {
+	return new Promise((resolve, reject) => {
+		const timer = setTimeout(() => reject(new Error('IDB request blocked')), 2000);
+		request.onsuccess = () => {
+			clearTimeout(timer);
+			resolve();
+		};
+		request.onerror = () => {
+			clearTimeout(timer);
+			reject(request.error);
+		};
+	});
+}

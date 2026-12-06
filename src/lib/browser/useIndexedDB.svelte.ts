@@ -26,12 +26,18 @@ export function useIndexedDB<T extends object>(
 	let _db: IDBDatabase | null = null;
 	let _dbPromise: Promise<IDBDatabase> | null = null;
 
+	function _reset(): void {
+		_db = null;
+		_dbPromise = null;
+	}
+
 	function _openDB(): Promise<IDBDatabase> {
 		if (_db) return Promise.resolve(_db);
 		if (_dbPromise) return _dbPromise;
 
 		_dbPromise = new Promise<IDBDatabase>((resolve, reject) => {
 			const request = indexedDB.open(dbName, version);
+			let blockedError: Error | null = null;
 
 			request.onupgradeneeded = (e) => {
 				const db = (e.target as IDBOpenDBRequest).result;
@@ -41,11 +47,31 @@ export function useIndexedDB<T extends object>(
 			};
 
 			request.onsuccess = (e) => {
-				_db = (e.target as IDBOpenDBRequest).result;
-				resolve(_db);
+				const db = (e.target as IDBOpenDBRequest).result;
+				// Another tab is upgrading or deleting this database: step aside so it is not blocked.
+				// The next call reopens through _openDB().
+				db.onversionchange = () => {
+					db.close();
+					_reset();
+				};
+				// The browser closed it for us, e.g. site data was cleared.
+				db.onclose = _reset;
+				if (blockedError && error === blockedError) error = null;
+				_db = db;
+				resolve(db);
 			};
 
-			request.onerror = (e) => reject((e.target as IDBOpenDBRequest).error);
+			// Our own open is waiting on another tab's old connection.
+			request.onblocked = () => {
+				blockedError = new Error(`IndexedDB "${dbName}" is blocked by another open tab`);
+				error = blockedError;
+			};
+
+			request.onerror = (e) => {
+				// Drop the failed promise so the next call tries again.
+				_dbPromise = null;
+				reject((e.target as IDBOpenDBRequest).error);
+			};
 		});
 
 		return _dbPromise;
