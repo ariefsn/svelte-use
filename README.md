@@ -75,7 +75,7 @@ bun add @ariefsn/svelte-use
 
 | Composable       | Description                                  |
 | ---------------- | -------------------------------------------- |
-| `useInterval`    | Reactive interval counter                    |
+| `useInterval`    | Run a callback on a reactive interval        |
 | `useIntervalFn`  | Run a callback on an interval                |
 | `useNow`         | Reactive current Date                        |
 | `useTimeout`     | Reactive timeout flag                        |
@@ -789,13 +789,21 @@ const animated = useTransition(() => target, { duration: 500 });
 
 ### `useInterval`
 
-Reactive interval counter.
+Run a callback on an interval in a Svelte component. The interval starts automatically by default, and changing the delay returned by the getter restarts it.
 
-```ts
-import { useInterval } from '@ariefsn/svelte-use';
+```svelte
+<script lang="ts">
+	import { useInterval } from '@ariefsn/svelte-use';
 
-const { counter, pause, resume } = useInterval(1000);
-counter(); // → increments every second
+	let ticks = $state(0);
+	const { pause, resume } = useInterval(() => {
+		ticks += 1;
+	}, () => 1000);
+</script>
+
+<p>Ticks: {ticks}</p>
+<button onclick={pause}>Pause</button>
+<button onclick={resume}>Resume</button>
 ```
 
 ---
