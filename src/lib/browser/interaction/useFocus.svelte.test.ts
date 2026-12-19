@@ -164,4 +164,49 @@ describe('useFocus', () => {
 		el2.remove();
 		cleanup();
 	});
+
+	test('within counts descendants, without flickering between them', () => {
+		const form = document.createElement('form');
+		const a = form.appendChild(document.createElement('input'));
+		const b = form.appendChild(document.createElement('input'));
+		const outside = document.createElement('input');
+		document.body.append(form, outside);
+
+		const seen: boolean[] = [];
+		const cleanup = $effect.root(() => {
+			const { focused } = useFocus(() => form, { within: true });
+			$effect.pre(() => {
+				seen.push(focused());
+			});
+		});
+		flushSync();
+
+		form.addEventListener('focusout', () => flushSync());
+		for (const el of [a, b, outside]) {
+			el.focus();
+			flushSync();
+		}
+		expect(seen).toEqual([false, true, false]);
+
+		cleanup();
+		form.remove();
+		outside.remove();
+	});
+
+	test('within notices focus that was already inside', () => {
+		const form = document.createElement('form');
+		const input = form.appendChild(document.createElement('input'));
+		document.body.appendChild(form);
+		input.focus();
+
+		let result!: ReturnType<typeof useFocus>;
+		const cleanup = $effect.root(() => {
+			result = useFocus(() => form, { within: true });
+		});
+		flushSync();
+		expect(result.focused()).toBe(true);
+
+		cleanup();
+		form.remove();
+	});
 });

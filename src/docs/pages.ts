@@ -22,6 +22,674 @@ export interface DocPage {
 }
 
 export const pages: Record<string, DocPage> = {
+	// v1.3.0
+	'use-focus-trap': {
+		slug: 'use-focus-trap',
+		title: 'useFocusTrap',
+		description:
+			'Keeps Tab and Shift+Tab inside an element while active, then gives focus back to where it was. For drawers, popovers and custom dialogs.',
+		usage: `import { useFocusTrap } from '@ariefsn/svelte-use';
+
+useFocusTrap(() => panel, { active: () => open });`,
+		related: ['use-focus', 'use-confirm-dialog', 'use-click-outside'],
+		params: [
+			{
+				name: 'target',
+				type: '() => HTMLElement | null | undefined',
+				description: 'Getter for the element to keep focus in'
+			},
+			{
+				name: 'options',
+				type: 'UseFocusTrapOptions',
+				default: '{}',
+				description: 'When to trap, and where focus starts and ends'
+			}
+		],
+		options: [
+			{
+				name: 'active',
+				type: 'boolean | (() => boolean)',
+				default: 'true',
+				description: 'Whether the trap is on. Pass a getter to switch it.'
+			},
+			{
+				name: 'initialFocus',
+				type: '() => HTMLElement | null | undefined',
+				default: 'undefined',
+				description:
+					'Element to focus on activation. Defaults to the first tabbable one, then the container.'
+			},
+			{
+				name: 'returnFocus',
+				type: 'boolean',
+				default: 'true',
+				description: 'Give focus back to the previously focused element on release'
+			}
+		],
+		example: `<script lang="ts">
+  import { useFocusTrap } from '@ariefsn/svelte-use';
+
+  let panel = $state<HTMLElement | null>(null);
+  let open = $state(false);
+
+  useFocusTrap(() => panel, { active: () => open });
+</script>
+
+<button onclick={() => (open = true)}>Open</button>
+
+{#if open}
+  <div bind:this={panel} role="dialog" aria-label="Settings">
+    <input placeholder="Name" />
+    <button onclick={() => (open = false)}>Close</button>
+  </div>
+{/if}`,
+		notes: [
+			'For an ordinary modal, prefer a native `<dialog>` with `showModal()`: it traps focus, handles Escape and blocks the page behind it. Use this where `<dialog>` does not fit.',
+			'It only manages Tab. Closing on Escape, hiding the rest of the page from screen readers (`inert`) and `aria-modal` are up to you.',
+			'Traps can be nested. Only the newest one acts, and the older one resumes when it is released.',
+			'Focus is not returned if the user has already moved it somewhere else, for example by clicking another field.',
+			'A container with nothing tabbable gets `tabindex="-1"` and holds the focus itself.',
+			'SSR-safe: nothing runs on the server.'
+		]
+	},
+	'use-hotkeys': {
+		slug: 'use-hotkeys',
+		title: 'useHotkeys',
+		description:
+			'Runs a handler when a keyboard shortcut is pressed. Unlike `useMagicKeys`, which reports held keys as state, it has callbacks, `preventDefault` and ignores typing in fields.',
+		usage: `import { useHotkeys } from '@ariefsn/svelte-use';
+
+useHotkeys({
+  'mod+k': () => openSearch(), // Cmd+K on Apple, Ctrl+K elsewhere
+  'shift+d': () => toggleTheme(),
+  '?': () => showHelp()
+});`,
+		related: ['use-magic-keys', 'use-key-modifier', 'use-start-typing'],
+		params: [
+			{
+				name: 'bindings',
+				type: 'Record<string, (event: KeyboardEvent) => void>',
+				description: 'Handlers keyed by combination, joined with `+`'
+			},
+			{
+				name: 'options',
+				type: 'UseHotkeysOptions',
+				default: '{}',
+				description: 'Where and when to listen'
+			}
+		],
+		options: [
+			{
+				name: 'target',
+				type: '() => HTMLElement | Document | Window | null | undefined',
+				default: 'window',
+				description: 'Element to listen on'
+			},
+			{
+				name: 'enabled',
+				type: 'boolean | (() => boolean)',
+				default: 'true',
+				description: 'Whether the shortcuts are on. Pass a getter to switch them.'
+			},
+			{
+				name: 'preventDefault',
+				type: 'boolean',
+				default: 'true',
+				description: 'Call `preventDefault()` on a match, so Cmd+K does not also reach the browser'
+			},
+			{
+				name: 'ignoreInputs',
+				type: 'boolean',
+				default: 'true',
+				description:
+					'Ignore key presses while the user is typing in an input, textarea, select or editable element'
+			}
+		],
+		example: `<script lang="ts">
+  import { useHotkeys } from '@ariefsn/svelte-use';
+
+  let open = $state(false);
+
+  useHotkeys({ 'mod+k': () => (open = true) });
+
+  // Escape should also work from inside the search field
+  useHotkeys({ esc: () => (open = false) }, { enabled: () => open, ignoreInputs: false });
+</script>
+
+{#if open}
+  <input placeholder="Search…" />
+{/if}`,
+		notes: [
+			'Modifiers are `mod`, `ctrl`, `shift`, `alt` (or `option`) and `meta` (or `cmd`). They must match exactly: `ctrl+k` does not fire for Ctrl+Shift+K.',
+			'For a symbol, write the symbol itself: `?`, not `shift+/`. Write `plus` for the `+` key.',
+			'Named keys are the same as in `useMagicKeys`: `esc`, `space`, `up`, `down`, `left`, `right`, `enter` and so on.',
+			'Letters follow the typed character, so shortcuts work on Dvorak and AZERTY. Where that is not a Latin letter, such as on a Cyrillic layout or with Option held on macOS, the physical key is used.',
+			'Repeats from a held key are ignored, and so is input through an IME.',
+			'Some combinations, such as Ctrl+W or Cmd+T, belong to the browser and never reach the page.',
+			'SSR-safe: nothing runs on the server.'
+		]
+	},
+	'use-stepper': {
+		slug: 'use-stepper',
+		title: 'useStepper',
+		description:
+			'Moves through a fixed list of named steps, such as a wizard or a checkout. Stops at both ends.',
+		usage: `import { useStepper } from '@ariefsn/svelte-use';
+
+const stepper = useStepper(['cart', 'address', 'payment']);
+stepper.current(); // → 'cart'
+stepper.next();
+stepper.isAfter('cart'); // → true`,
+		related: ['use-cycle-list', 'use-state-machine'],
+		params: [
+			{ name: 'steps', type: 'readonly string[]', description: 'Step names, in order' },
+			{ name: 'options', type: 'UseStepperOptions', default: '{}', description: 'Where to start' }
+		],
+		options: [
+			{
+				name: 'initial',
+				type: 'string',
+				default: 'the first step',
+				description: 'Step to start on'
+			}
+		],
+		returns: [
+			{
+				name: 'current',
+				type: '() => string',
+				description: 'The current step, typed as one of your names'
+			},
+			{ name: 'index', type: '() => number', description: 'Index of the current step, 0-based' },
+			{
+				name: 'isFirst',
+				type: '() => boolean',
+				description: 'Whether the current step is the first'
+			},
+			{
+				name: 'isLast',
+				type: '() => boolean',
+				description: 'Whether the current step is the last'
+			},
+			{ name: 'next', type: '() => void', description: 'Goes to the next step, if there is one' },
+			{
+				name: 'prev',
+				type: '() => void',
+				description: 'Goes to the previous step, if there is one'
+			},
+			{ name: 'goTo', type: '(step) => void', description: 'Goes to a step by name' },
+			{
+				name: 'isBefore',
+				type: '(step) => boolean',
+				description: 'Whether the current step comes before `step`'
+			},
+			{
+				name: 'isAfter',
+				type: '(step) => boolean',
+				description:
+					'Whether the current step comes after `step`. Use it to mark `step` as completed.'
+			}
+		],
+		example: `<script lang="ts">
+  import { useStepper } from '@ariefsn/svelte-use';
+
+  const stepper = useStepper(['account', 'profile', 'done']);
+</script>
+
+{#if stepper.current() === 'account'}
+  <p>Create your account</p>
+{:else if stepper.current() === 'profile'}
+  <p>Tell us about yourself</p>
+{:else}
+  <p>All set!</p>
+{/if}
+
+<button onclick={stepper.prev} disabled={stepper.isFirst()}>Back</button>
+<button onclick={stepper.next} disabled={stepper.isLast()}>Next</button>`,
+		notes: [
+			'Step names are inferred as literal types, so a typo in `goTo()` is a type error. No `as const` needed when the list is written inline.',
+			'It does not validate anything. Check the form first, then call `next()`.',
+			'Need to wrap around at the ends? Use `useCycleList`. Need branches or rules between steps? Use `useStateMachine`.'
+		]
+	},
+	'use-selection': {
+		slug: 'use-selection',
+		title: 'useSelection',
+		description: 'Multi-select state for a list: toggle items, select all, and Shift-click ranges.',
+		usage: `import { useSelection } from '@ariefsn/svelte-use';
+
+const selection = useSelection(() => rows, { key: (row) => row.id });
+selection.toggle(row);
+selection.toggle(otherRow, { range: true }); // everything in between too
+selection.selected(); // → the selected rows`,
+		related: ['use-sorted', 'use-offset-pagination', 'use-virtual-list'],
+		params: [
+			{
+				name: 'items',
+				type: 'readonly T[] | (() => readonly T[])',
+				description: 'The list. Pass a getter when it can change.'
+			},
+			{
+				name: 'options',
+				type: 'UseSelectionOptions<T, K>',
+				default: '{}',
+				description: 'Item identity and starting selection'
+			}
+		],
+		options: [
+			{
+				name: 'key',
+				type: '(item: T) => K',
+				default: 'the item itself',
+				description:
+					'Identifies an item. Needed when items are objects that get re-created, for example on refetch.'
+			},
+			{
+				name: 'initial',
+				type: 'readonly T[]',
+				default: '[]',
+				description: 'Items selected at the start'
+			}
+		],
+		returns: [
+			{ name: 'selected', type: '() => T[]', description: 'The selected items, in list order' },
+			{
+				name: 'isSelected',
+				type: '(item: T) => boolean',
+				description: 'Whether an item is selected'
+			},
+			{
+				name: 'toggle',
+				type: '(item: T, options?: { range?: boolean }) => void',
+				description:
+					'Toggles an item. With `range`, applies the same change from the last toggled item to this one.'
+			},
+			{ name: 'selectAll', type: '() => void', description: 'Selects every item in the list' },
+			{ name: 'clear', type: '() => void', description: 'Clears the selection' },
+			{
+				name: 'isAllSelected',
+				type: '() => boolean',
+				description: 'Whether every item is selected. `false` for an empty list.'
+			},
+			{
+				name: 'isPartiallySelected',
+				type: '() => boolean',
+				description: 'Whether some but not all items are selected'
+			}
+		],
+		example: `<script lang="ts">
+  import { useSelection } from '@ariefsn/svelte-use';
+
+  let rows = $state([
+    { id: 1, name: 'Ada' },
+    { id: 2, name: 'Grace' },
+    { id: 3, name: 'Linus' }
+  ]);
+
+  const selection = useSelection(() => rows, { key: (row) => row.id });
+</script>
+
+<input
+  type="checkbox"
+  aria-label="Select all"
+  checked={selection.isAllSelected()}
+  indeterminate={selection.isPartiallySelected()}
+  onchange={() => (selection.isAllSelected() ? selection.clear() : selection.selectAll())}
+/>
+
+{#each rows as row (row.id)}
+  <label>
+    <input
+      type="checkbox"
+      checked={selection.isSelected(row)}
+      onclick={(event) => selection.toggle(row, { range: event.shiftKey })}
+    />
+    {row.name}
+  </label>
+{/each}
+
+<p>{selection.selected().length} selected</p>`,
+		notes: [
+			'Items that leave the list also leave `selected()`. If they come back, for example when a filter is removed, they are selected again. Call `clear()` to forget them.',
+			'For objects held in `$state`, set `key`. Svelte wraps them in proxies, so comparing by identity is unreliable.',
+			'Read `event.shiftKey` in `onclick`. The `change` event of a checkbox does not carry it.'
+		]
+	},
+	'use-throttle': {
+		slug: 'use-throttle',
+		title: 'useThrottle',
+		description:
+			'Throttles a reactive value: the first change passes at once, later ones at most once per delay. The latest value always arrives.',
+		usage: `import { useThrottle } from '@ariefsn/svelte-use';
+
+const throttled = useThrottle(() => scrollY, 100);
+throttled(); // updates at most every 100ms`,
+		related: ['use-debounce', 'use-throttle-fn'],
+		params: [
+			{ name: 'getter', type: '() => T', description: 'Reactive getter to throttle' },
+			{
+				name: 'delay',
+				type: 'number',
+				default: '300',
+				description: 'Minimum time between updates, in milliseconds'
+			}
+		],
+		returns: [{ name: '()', type: '() => T', description: 'The throttled value' }],
+		example: `<script lang="ts">
+  import { useThrottle } from '@ariefsn/svelte-use';
+
+  let value = $state(50);
+  const throttled = useThrottle(() => value, 500);
+</script>
+
+<input type="range" bind:value />
+<p>Raw: {value}</p>
+<p>Throttled: {throttled()}</p>`,
+		notes: [
+			'Throttle when updates should keep coming during a long change, such as dragging or scrolling. Use `useDebounce` to wait until the change is over, such as typing.',
+			'To throttle a function instead of a value, use `useThrottleFn`.',
+			'A pending update is cancelled when the component is destroyed.'
+		]
+	},
+	'use-cookie': {
+		slug: 'use-cookie',
+		title: 'useCookie',
+		description:
+			'Reactive cookie. Unlike `useStorage`, the server receives the value with every request, so it can render the right thing the first time.',
+		usage: `import { useCookie } from '@ariefsn/svelte-use';
+
+const theme = useCookie('theme', 'light', { maxAge: 60 * 60 * 24 * 365 });
+theme.set('dark');
+theme.value;    // 'dark'
+theme.remove(); // back to 'light'`,
+		related: ['use-storage', 'use-local-storage'],
+		params: [
+			{ name: 'name', type: 'string', description: 'Cookie name' },
+			{
+				name: 'initial',
+				type: 'T',
+				description: 'Value used when the cookie is absent or unreadable, and on the server'
+			},
+			{
+				name: 'options',
+				type: 'UseCookieOptions<T>',
+				default: '{}',
+				description: 'Cookie attributes and an optional serialiser pair'
+			}
+		],
+		options: [
+			{ name: 'path', type: 'string', default: "'/'", description: 'Path the cookie applies to' },
+			{
+				name: 'maxAge',
+				type: 'number',
+				default: 'undefined',
+				description:
+					'Lifetime in seconds. Without this or `expires`, the cookie ends with the browser session.'
+			},
+			{
+				name: 'expires',
+				type: 'Date',
+				default: 'undefined',
+				description: 'Expiry date. `maxAge` wins when both are set.'
+			},
+			{
+				name: 'sameSite',
+				type: "'strict' | 'lax' | 'none'",
+				default: "'lax'",
+				description: "When to send the cookie with cross-site requests. `'none'` needs `secure`."
+			},
+			{ name: 'secure', type: 'boolean', default: 'false', description: 'Only send over HTTPS' },
+			{
+				name: 'domain',
+				type: 'string',
+				default: 'the current host',
+				description: 'Domain the cookie applies to'
+			},
+			{
+				name: 'serializer',
+				type: '(value: T) => string',
+				default: 'text as is, or JSON.stringify',
+				description: 'Custom serialiser'
+			},
+			{
+				name: 'deserializer',
+				type: '(raw: string) => T',
+				default: 'text as is, or JSON.parse',
+				description: 'Custom deserialiser'
+			}
+		],
+		returns: [
+			{ name: 'value', type: 'T', description: 'The reactive value' },
+			{
+				name: 'set',
+				type: '(value: T) => void',
+				description: 'Updates the value and writes the cookie'
+			},
+			{
+				name: 'remove',
+				type: '() => void',
+				description: 'Deletes the cookie and resets the value to `initial`'
+			}
+		],
+		example: `<script lang="ts">
+  import { useCookie } from '@ariefsn/svelte-use';
+
+  // +page.server.ts: return { theme: cookies.get('theme') ?? 'light' }
+  let { data } = $props();
+
+  const theme = useCookie('theme', data.theme, { maxAge: 60 * 60 * 24 * 365 });
+</script>
+
+<p>Theme: {theme.value}</p>
+<button onclick={() => theme.set('dark')}>Dark</button>
+<button onclick={theme.remove}>Reset</button>`,
+		notes: [
+			'On the server it uses `initial` and never reads the request. Pass the value in from a `load` function, as in the example, so the first render matches.',
+			'When `initial` is a string, the cookie holds the plain text, so the server reads `dark` and not `"dark"`. Any other type is stored as JSON.',
+			'The cookie is only written by `set()`, never just by using the composable.',
+			'Two instances with the same name do not update each other. Share one instance instead.',
+			'Cookies marked `HttpOnly` cannot be read from JavaScript. Keep session tokens there, not here.',
+			'Browsers silently reject a cookie over about 4 KB. Use `useStorage` or `useIndexedDB` for larger data.'
+		]
+	},
+	'use-clipboard-items': {
+		slug: 'use-clipboard-items',
+		title: 'useClipboardItems',
+		description:
+			'Copies and reads images, HTML and other rich content. For plain text, use `useClipboard`.',
+		usage: `import { useClipboardItems } from '@ariefsn/svelte-use';
+
+const clipboard = useClipboardItems();
+
+await clipboard.copy({ 'image/png': blob });
+await clipboard.copy({
+  'text/html': '<b>Hello</b>',
+  'text/plain': 'Hello' // for apps that only take plain text
+});
+
+const items = await clipboard.read();`,
+		related: ['use-clipboard', 'use-file-dialog'],
+		params: [
+			{
+				name: 'options',
+				type: 'UseClipboardItemsOptions',
+				default: '{}',
+				description: 'Feedback timing'
+			}
+		],
+		options: [
+			{
+				name: 'copiedDuration',
+				type: 'number',
+				default: '1500',
+				description: 'Milliseconds `copied` stays `true` after a copy'
+			}
+		],
+		returns: [
+			{
+				name: 'isSupported',
+				type: '() => boolean',
+				description: 'Whether the browser can read and write rich content'
+			},
+			{
+				name: 'items',
+				type: '() => ClipboardItem[]',
+				description: 'The items from the last `read()`'
+			},
+			{
+				name: 'copied',
+				type: '() => boolean',
+				description: '`true` for a short time after a successful copy'
+			},
+			{
+				name: 'copy',
+				type: '(content: Record<string, ClipboardContent>) => Promise<void>',
+				description:
+					'Copies one item in one or more formats, keyed by MIME type. Each value is a string, a `Blob`, or a promise of either.'
+			},
+			{ name: 'read', type: '() => Promise<ClipboardItem[]>', description: 'Reads the clipboard' }
+		],
+		example: `<script lang="ts">
+  import { useClipboardItems } from '@ariefsn/svelte-use';
+
+  const clipboard = useClipboardItems();
+
+  // Pass the promise, do not await it first: Safari needs copy() to run in the click
+  const loadImage = () => fetch('/chart.png').then((response) => response.blob());
+
+  async function copyImage() {
+    try {
+      await clipboard.copy({ 'image/png': loadImage() });
+    } catch (error) {
+      console.error('Copy failed', error);
+    }
+  }
+</script>
+
+{#if clipboard.isSupported()}
+  <button onclick={copyImage}>{clipboard.copied() ? 'Copied!' : 'Copy image'}</button>
+{/if}`,
+		notes: [
+			'`copy()` and `read()` reject when the browser refuses or the feature is missing, so handle the error.',
+			'Call them from a click or key press. Safari also rejects `copy()` if you `await` something first, which is why values can be promises.',
+			'PNG is the only image format every browser accepts. Convert others first, for example with a canvas.',
+			'Reading needs the user’s consent: Chrome asks for permission, while Safari and Firefox show a small Paste button.',
+			"Use `item.getType('image/png')` to get the `Blob` out of an item from `read()`.",
+			'Needs HTTPS or localhost. SSR-safe: `isSupported()` is `false` on the server.'
+		]
+	},
+	'use-resource': {
+		slug: 'use-resource',
+		title: 'useResource',
+		description:
+			'Loads async data again whenever a reactive source changes. Outdated requests are aborted and their results ignored, so responses cannot arrive out of order.',
+		usage: `import { useResource } from '@ariefsn/svelte-use';
+
+const user = useResource(
+  () => userId,
+  (id, { signal }) => fetch(\`/api/users/\${id}\`, { signal }).then((r) => r.json())
+);
+
+user.current();   // → the latest user, or undefined
+user.isLoading(); // → boolean`,
+		related: ['use-fetch', 'use-async-state', 'use-debounce'],
+		params: [
+			{
+				name: 'source',
+				type: '() => S | undefined',
+				description: 'Reactive input. Return `undefined` to load nothing.'
+			},
+			{
+				name: 'fetcher',
+				type: '(source: S, context: { signal: AbortSignal }) => Promise<T>',
+				description:
+					'Loads the value. Pass `signal` on to `fetch` so an outdated request is cancelled.'
+			},
+			{
+				name: 'options',
+				type: 'UseResourceOptions<T>',
+				default: '{}',
+				description: 'Starting value and debounce'
+			}
+		],
+		options: [
+			{
+				name: 'initial',
+				type: 'T',
+				default: 'undefined',
+				description:
+					'Value until the first load finishes, and the value on the server. With it, `current()` is never `undefined`.'
+			},
+			{
+				name: 'debounce',
+				type: 'number',
+				default: '0',
+				description:
+					'Milliseconds `source` must be still before loading. The load on mount never waits.'
+			}
+		],
+		returns: [
+			{
+				name: 'current',
+				type: '() => T | undefined',
+				description: 'The latest loaded value. Kept while the next one loads.'
+			},
+			{ name: 'error', type: '() => Error | null', description: 'The error from the latest load' },
+			{
+				name: 'isLoading',
+				type: '() => boolean',
+				description:
+					'`true` from the moment `source` changes until its load settles, debounce included'
+			},
+			{
+				name: 'refetch',
+				type: '() => Promise<void>',
+				description:
+					'Loads again with the current source, skipping the debounce. Never rejects; check `error()`.'
+			},
+			{
+				name: 'mutate',
+				type: '(value: T) => void',
+				description: 'Replaces the value locally, for example after saving'
+			}
+		],
+		example: `<script lang="ts">
+  import { useResource } from '@ariefsn/svelte-use';
+
+  interface Product { id: number; name: string }
+
+  let query = $state('');
+
+  const products = useResource(
+    () => query || undefined, // undefined: nothing to load
+    async (q, { signal }): Promise<Product[]> => {
+      const response = await fetch(\`/api/products?q=\${encodeURIComponent(q)}\`, { signal });
+      if (!response.ok) throw new Error('Search failed');
+      return response.json();
+    },
+    { initial: [], debounce: 300 }
+  );
+</script>
+
+<input bind:value={query} placeholder="Search products" />
+
+{#if products.error()}
+  <p>{products.error()?.message}</p>
+{/if}
+
+<ul aria-busy={products.isLoading()}>
+  {#each products.current() as product (product.id)}
+    <li>{product.name}</li>
+  {/each}
+</ul>`,
+		notes: [
+			'Only `source` triggers a load. Put everything the request depends on in it, for example `() => ({ page, query })`. Other state read inside the fetcher is not tracked.',
+			'When `source` becomes `undefined`, the request is cancelled but the last value stays. Hide it in your markup if it no longer applies.',
+			'`fetch` does not reject on a 404 or 500. Check `response.ok` and throw, as in the example.',
+			'`current()` is not deeply reactive. Replace it with `mutate()` instead of changing it in place.',
+			'A load still in flight overwrites a value set with `mutate()` when it arrives.',
+			'It does not load on the server. In SvelteKit, load the first value in a `load` function and pass it as `initial`; it still loads once on mount.'
+		]
+	},
 	// Browser – Document
 	'use-title': {
 		slug: 'use-title',
@@ -1662,6 +2330,12 @@ stream.status(); // → 'CONNECTING' | 'OPEN' | 'CLOSED'`,
 				type: 'boolean',
 				default: 'true',
 				description: 'Connect as soon as the URL resolves. `false` waits for `open()`.'
+			},
+			{
+				name: 'onMessage',
+				type: '(data: T, event: MessageEvent<string>) => void',
+				default: 'undefined',
+				description: 'Called for every message, after `data` updates'
 			}
 		],
 		returns: [
@@ -1696,22 +2370,19 @@ stream.status(); // → 'CONNECTING' | 'OPEN' | 'CLOSED'`,
 			}
 		],
 		example: `<script lang="ts">
-  import { untrack } from 'svelte';
   import { useEventSource } from '@ariefsn/svelte-use';
 
   // A live endpoint you can try: it streams a story token by token
   let endpoint = $state('https://sse.tools.typinks.com/api/story');
 
-  // Named events must be listed, or they never arrive
-  const stream = useEventSource<string>(() => endpoint || undefined, {
-    events: ['ping']
-  });
-
   // Accumulate, since each frame replaces data()
   let story = $state('');
-  $effect(() => {
-    const chunk = stream.data();
-    if (chunk !== null) untrack(() => (story += chunk));
+
+  const stream = useEventSource<string>(() => endpoint || undefined, {
+    events: ['ping'], // Named events must be listed, or they never arrive
+    onMessage: (chunk, event) => {
+      if (event.type === 'message') story += chunk;
+    }
   });
 </script>
 
@@ -1724,7 +2395,7 @@ stream.status(); // → 'CONNECTING' | 'OPEN' | 'CLOSED'`,
 			'Named events bypass the default handler entirely. If a server sends `event: ping` and `ping` is not in `events`, the message is dropped with no warning — this is the most common surprise with SSE.',
 			'Messages are text only. A payload that parses as JSON is parsed; anything else is left as a string.',
 			'Changing the URL closes the old connection first, and a late frame from it is ignored rather than overwriting fresher state.',
-			'`data()` holds the **latest** frame, not an accumulation. A token-streaming endpoint therefore needs the consumer to append, and appending inside an `$effect` must be wrapped in `untrack` — `story += chunk` reads and writes the same state, which would otherwise re-trigger the effect forever.',
+			'`data()` holds the **latest** frame, not an accumulation. To collect a token stream, append in `onMessage`. Watching `data()` in an `$effect` misses a token that arrives twice in a row, because the value does not change.',
 			'**`lastEventId()` is `null` for most endpoints, and that is not a fault.** It reflects the optional `id:` field. Its only job is resumption: when a stream drops, the browser reconnects by itself and sends the last id back as a `Last-Event-ID` request header, so the server can continue from that point instead of replaying from the start. A server that sends only `data:` lines — which is the common case — has nothing to resume from, and the spec leaves the value as an empty string.',
 			"Likewise `event()` reports `'message'` for any frame the server did not name. A non-null `event()` other than `'message'` means the server sent an explicit `event:` line *and* you listed that name in `events`.",
 			"SSR safe: nothing connects and `status()` is `'CLOSED'`."
@@ -1753,6 +2424,12 @@ channel.data(); // → what another tab posted`,
 				type: 'string',
 				description:
 					'Channel name. Every context using the same name on the same origin shares the channel.'
+			},
+			{
+				name: 'onMessage',
+				type: '(data: T, event: MessageEvent<T>) => void',
+				default: 'undefined',
+				description: 'Called for every message, after `data` updates'
 			}
 		],
 		returns: [
@@ -1779,11 +2456,12 @@ channel.data(); // → what another tab posted`,
   import { useBroadcastChannel } from '@ariefsn/svelte-use';
   import { goto } from '$app/navigation';
 
-  const auth = useBroadcastChannel<{ userId: string | null }>({ name: 'auth' });
-
   // Signing out in one tab signs out the others
-  $effect(() => {
-    if (auth.data()?.userId === null) goto('/login');
+  const auth = useBroadcastChannel<{ userId: string | null }>({
+    name: 'auth',
+    onMessage: ({ userId }) => {
+      if (userId === null) goto('/login');
+    }
   });
 </script>
 
@@ -3942,6 +4620,13 @@ stop();          // stop observing`,
 				type: 'number | number[]',
 				default: '0',
 				description: 'Visibility ratio(s) at which to trigger'
+			},
+			{
+				name: 'once',
+				type: 'boolean',
+				default: 'false',
+				description:
+					'Stop after the target has been visible once, leaving `isIntersecting` `true`. For lazy loading and entrance animations.'
 			}
 		],
 		returns: [
@@ -4138,17 +4823,38 @@ idle() // → boolean`,
 		slug: 'use-network',
 		title: 'useNetwork',
 		description:
-			'Reactively tracks online/offline state using the browser `online` and `offline` events.',
+			'Reactive network status: online or offline, plus connection quality where the browser reports it.',
 		usage: `import { useNetwork } from '@ariefsn/svelte-use';
 
 const net = useNetwork();
-net.online() // → true when navigator.onLine is true`,
+net.online();        // → true when navigator.onLine is true
+net.effectiveType(); // → '4g', or undefined where unsupported`,
 		returns: [
 			{
 				name: 'online',
 				type: '() => boolean',
 				description:
 					'`true` when the browser reports an active network connection. Defaults to `true` on the server.'
+			},
+			{
+				name: 'effectiveType',
+				type: "() => 'slow-2g' | '2g' | '3g' | '4g' | undefined",
+				description: 'Estimated connection quality'
+			},
+			{
+				name: 'downlink',
+				type: '() => number | undefined',
+				description: 'Estimated bandwidth in megabits per second'
+			},
+			{
+				name: 'rtt',
+				type: '() => number | undefined',
+				description: 'Estimated round-trip time in milliseconds'
+			},
+			{
+				name: 'saveData',
+				type: '() => boolean | undefined',
+				description: 'Whether the user asked the browser to use less data'
 			}
 		],
 		example: `<script lang="ts">
@@ -4158,12 +4864,13 @@ net.online() // → true when navigator.onLine is true`,
 </script>
 
 {#if net.online()}
-  <p>Online</p>
+  <p>Online{net.saveData() ? ' (data saver on)' : ''}</p>
 {:else}
   <p>Offline — check your connection</p>
 {/if}`,
 		notes: [
-			'Listens to `window` `online` and `offline` events.',
+			'Everything except `online` comes from the Network Information API, which only Chromium browsers have. Elsewhere it is `undefined`, so treat it as a hint.',
+			'Only need online or offline? `useOnline` returns just that.',
 			'SSR-safe — defaults to `true` on the server (matches `navigator.onLine` behavior).',
 			'Cleanup is handled automatically when the component is destroyed.'
 		]
@@ -5301,17 +6008,34 @@ hovering() // → true while the cursor is over el`,
 		slug: 'use-focus',
 		title: 'useFocus',
 		description:
-			'Tracks whether a specific element currently holds keyboard focus via `focus` and `blur` events.',
+			'Tracks whether an element holds keyboard focus. With `within`, focus on a descendant counts too, like CSS `:focus-within`.',
 		usage: `import { useFocus } from '@ariefsn/svelte-use';
 
 let input: HTMLInputElement;
 const { focused } = useFocus(() => input);
-focused() // → true while input has focus`,
+focused() // → true while input has focus
+
+// Any field in the form
+const form = useFocus(() => formElement, { within: true });`,
 		params: [
 			{
 				name: 'target',
 				type: '() => HTMLElement | null | undefined',
 				description: 'Reactive getter returning the element to observe'
+			},
+			{
+				name: 'options',
+				type: 'UseFocusOptions',
+				default: '{}',
+				description: 'What counts as focused'
+			}
+		],
+		options: [
+			{
+				name: 'within',
+				type: 'boolean',
+				default: 'false',
+				description: 'Also count focus on any descendant'
 			}
 		],
 		returns: [
@@ -5335,7 +6059,7 @@ focused() // → true while input has focus`,
 />
 <p>{focused() ? 'Focused' : 'Not focused'}</p>`,
 		notes: [
-			'Uses native `focus` and `blur` events — these do not bubble, so only direct focus/blur on the element is detected (not child elements).',
+			'By default only focus on the element itself counts. Set `within` to include its descendants; moving between them does not flicker.',
 			'SSR-safe — no listeners are added when `document` is unavailable.',
 			'Cleanup is handled automatically when the component is destroyed.'
 		]
@@ -5868,7 +6592,11 @@ const { data, error, isFetching, execute } = useFetch(
 
 const { data, status, send, close } = useWebSocket(
   () => 'wss://example.com/ws',
-  { autoReconnect: true, reconnectInterval: 2000 }
+  {
+    autoReconnect: true,
+    reconnectInterval: 2000,
+    onMessage: (message) => console.log(message)
+  }
 );`,
 		params: [
 			{
@@ -5903,6 +6631,12 @@ const { data, status, send, close } = useWebSocket(
 				default: '1000',
 				description:
 					'Milliseconds to wait between reconnection attempts (requires `autoReconnect: true`)'
+			},
+			{
+				name: 'onMessage',
+				type: '(data: T, event: MessageEvent) => void',
+				default: 'undefined',
+				description: 'Called for every message, after `data` updates'
 			}
 		],
 		returns: [
@@ -5939,7 +6673,7 @@ const { data, status, send, close } = useWebSocket(
 
   let input = $state('');
   const { data, status, send, close } = useWebSocket<ChatMessage>(
-    () => 'wss://echo.websocket.events',
+    () => 'wss://ws.postman-echo.com/raw',
     { autoReconnect: true }
   );
 </script>
@@ -5954,6 +6688,7 @@ const { data, status, send, close } = useWebSocket(
 <button onclick={close}>Disconnect</button>`,
 		notes: [
 			'Incoming messages are automatically parsed as JSON; if parsing fails the raw string value is used.',
+			'Use `onMessage` to react to messages. Watching `data()` misses a text or number that arrives twice in a row, because the value does not change.',
 			'Call `close()` to permanently disconnect — this disables auto-reconnect.',
 			'Changing the URL getter reactive value triggers a fresh connection.',
 			'SSR-safe — no WebSocket is created when `WebSocket` is unavailable.'
@@ -6357,7 +7092,7 @@ stop();     // stop polling`,
 		slug: 'use-timestamp',
 		title: 'useTimestamp',
 		description:
-			'Returns a reactive getter that yields the current Unix timestamp in milliseconds, updated at a configurable interval. This is a standalone implementation — it does not delegate to `useNow`.',
+			'Returns a reactive getter that yields the current Unix timestamp in milliseconds, updated at a configurable interval. **An alias of `useNow`, to be removed in 2.0.** Use `useNow` in new code.',
 		usage: `import { useTimestamp } from '@ariefsn/svelte-use';
 
 const timestamp = useTimestamp();
@@ -6391,7 +7126,7 @@ precise() // updates every 100ms`,
 		notes: [
 			'SSR-safe — uses only `Date.now()` and `setInterval`.',
 			'The interval is cleared automatically when the owning reactive scope is destroyed.',
-			'Similar to `useNow` — both expose the same API. `useNow` accepts options via its argument.'
+			'To migrate, rename `useTimestamp` to `useNow`. The options and the return value are the same.'
 		]
 	},
 
@@ -6688,7 +7423,9 @@ const { current, isLoading, error } = useAsyncState(
 {#if isLoading()}<p>Loading…</p>{:else}<pre>{JSON.stringify(current(), null, 2)}</pre>{/if}`,
 		notes: [
 			'Executes immediately by default. Set `immediate: false` to control manually.',
-			'Supports `onSuccess` and `onError` callbacks.'
+			'Supports `onSuccess` and `onError` callbacks.',
+			'When calls overlap, only the latest one updates the state and runs the callbacks. Each `execute()` promise still resolves with its own result.',
+			'To reload when a reactive value changes, use `useResource`.'
 		]
 	},
 

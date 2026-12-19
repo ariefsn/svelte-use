@@ -1,30 +1,9 @@
+import { normalizeKey } from '../internal/normalizeKey.js';
+
 /* eslint-disable svelte/prefer-svelte-reactivity --
  * `_pressedKeys` is a $state holding a plain Set replaced wholesale on every change, never
  * mutated in place, so it is already reactive. `cache` is a non-reactive memo of getters.
  */
-/** Normalises a raw `KeyboardEvent.key` value to a lowercase canonical name. */
-function normalizeKey(key: string): string {
-	const lower = key.toLowerCase();
-	switch (lower) {
-		case 'control':
-			return 'ctrl';
-		case 'escape':
-			return 'esc';
-		case ' ':
-			return 'space';
-		case 'arrowup':
-			return 'up';
-		case 'arrowdown':
-			return 'down';
-		case 'arrowleft':
-			return 'left';
-		case 'arrowright':
-			return 'right';
-		default:
-			return lower;
-	}
-}
-
 /**
  * Splits a combination string such as `"ctrl+shift+k"` into its canonical key parts and returns a
  * getter function that evaluates to `true` only when every part is currently pressed.

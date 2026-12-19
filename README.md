@@ -71,14 +71,15 @@ bun add @ariefsn/svelte-use
 
 ### Async
 
-| Composable            | Description                                          |
-| --------------------- | ---------------------------------------------------- |
-| `useFetch`            | Reactive fetch with loading/error state              |
-| `useWebSocket`        | Reactive WebSocket with auto-reconnect               |
-| `useAsyncState`       | Reactive async/promise state with loading/error      |
-| `useEventSource`      | Server-sent events; the browser handles reconnection |
-| `useBroadcastChannel` | Cross-tab messaging by structured clone              |
-| `useAsyncQueue`       | Run async tasks with bounded concurrency             |
+| Composable            | Description                                            |
+| --------------------- | ------------------------------------------------------ |
+| `useFetch`            | Reactive fetch with loading/error state                |
+| `useWebSocket`        | Reactive WebSocket with auto-reconnect                 |
+| `useAsyncState`       | Reactive async/promise state with loading/error        |
+| `useResource`         | Async data that reloads when a reactive source changes |
+| `useEventSource`      | Server-sent events; the browser handles reconnection   |
+| `useBroadcastChannel` | Cross-tab messaging by structured clone                |
+| `useAsyncQueue`       | Run async tasks with bounded concurrency               |
 
 ### Time
 
@@ -86,11 +87,11 @@ bun add @ariefsn/svelte-use
 | ---------------- | -------------------------------------------- |
 | `useInterval`    | Reactive interval counter                    |
 | `useIntervalFn`  | Run a callback on an interval                |
-| `useNow`         | Reactive current Date                        |
+| `useNow`         | Reactive current timestamp (ms)              |
 | `useTimeout`     | Reactive timeout flag                        |
 | `useTimeoutFn`   | Run a callback after a delay                 |
 | `useTimeoutPoll` | Poll a callback with timeout-based intervals |
-| `useTimestamp`   | Reactive current timestamp (ms)              |
+| `useTimestamp`   | Alias of `useNow`, removed in 2.0            |
 
 ### State
 
@@ -111,12 +112,15 @@ bun add @ariefsn/svelte-use
 | `useStateMachine`     | Typed finite state machine, inferred from the config   |
 | `useOffsetPagination` | Pagination state that self-corrects when totals shrink |
 | `useConfirmDialog`    | Confirmation flow as a single `await`                  |
+| `useStepper`          | Move through named steps, such as a wizard             |
+| `useSelection`        | Multi-select with select-all and Shift ranges          |
 
 ### Reactivity
 
 | Composable    | Description                                      |
 | ------------- | ------------------------------------------------ |
 | `useDebounce` | Debounce any reactive getter                     |
+| `useThrottle` | Throttle any reactive getter                     |
 | `useWatch`    | Watch reactive values with current/previous args |
 | `useWhenever` | Watch that fires only when value becomes truthy  |
 | `useUntil`    | Await a reactive value reaching a condition      |
@@ -127,6 +131,7 @@ bun add @ariefsn/svelte-use
 | Composable          | Description                                               |
 | ------------------- | --------------------------------------------------------- |
 | `useMagicKeys`      | Reactive keyboard state via Proxy — single keys or combos |
+| `useHotkeys`        | Keyboard shortcuts with handlers, such as `mod+k`         |
 | `useKeyModifier`    | Track Ctrl/Shift/Alt/Meta state                           |
 | `useScroll`         | Scroll position, direction, edge arrival                  |
 | `useScrollLock`     | Lock/unlock body scroll                                   |
@@ -179,6 +184,7 @@ bun add @ariefsn/svelte-use
 | Composable          | Description                             |
 | ------------------- | --------------------------------------- |
 | `useStorage`        | Reactive Web Storage (local or session) |
+| `useCookie`         | Reactive cookie the server can read too |
 | `useLocalStorage`   | Reactive localStorage with SSR safety   |
 | `useIndexedDB`      | Reactive IndexedDB with CRUD & querying |
 | `useBase64`         | Reactive Base64 encode/decode           |
@@ -187,17 +193,18 @@ bun add @ariefsn/svelte-use
 
 ### Browser – Interaction
 
-| Composable            | Description                               |
-| --------------------- | ----------------------------------------- |
-| `useClickOutside`     | Detect clicks outside an element          |
-| `useDropZone`         | Drag-and-drop zone with file/data support |
-| `useElementHover`     | Detect hover state of an element          |
-| `useFocus`            | Reactive focus state of an element        |
-| `useActiveElement`    | Track currently focused element globally  |
-| `useLongPress`        | Long press gesture detection              |
-| `useStartTyping`      | Detect typing on non-editable elements    |
-| `useTextareaAutosize` | Grow a textarea to fit its content        |
-| `useSwipe`            | Touch swipe gesture detection             |
+| Composable            | Description                                   |
+| --------------------- | --------------------------------------------- |
+| `useClickOutside`     | Detect clicks outside an element              |
+| `useDropZone`         | Drag-and-drop zone with file/data support     |
+| `useElementHover`     | Detect hover state of an element              |
+| `useFocus`            | Reactive focus state of an element            |
+| `useFocusTrap`        | Keep Tab inside an element, then return focus |
+| `useActiveElement`    | Track currently focused element globally      |
+| `useLongPress`        | Long press gesture detection                  |
+| `useStartTyping`      | Detect typing on non-editable elements        |
+| `useTextareaAutosize` | Grow a textarea to fit its content            |
+| `useSwipe`            | Touch swipe gesture detection                 |
 
 ### Performance
 
@@ -217,26 +224,27 @@ bun add @ariefsn/svelte-use
 
 ### Web APIs
 
-| Composable             | Description                                      |
-| ---------------------- | ------------------------------------------------ |
-| `useClipboard`         | Reactive clipboard read/write                    |
-| `useBattery`           | Reactive Battery Status API                      |
-| `useSpeechRecognition` | Reactive Web Speech Recognition API              |
-| `useEyeDropper`        | EyeDropper API for color picking                 |
-| `useFileDialog`        | Programmatic file input dialog                   |
-| `useShare`             | Native Web Share API                             |
-| `useVibrate`           | Vibration API                                    |
-| `useWebNotification`   | Desktop notifications API                        |
-| `usePermission`        | Browser Permissions API                          |
-| `useWakeLock`          | Screen Wake Lock API                             |
-| `useFullscreen`        | Display any element fullscreen, Escape-aware     |
-| `useImage`             | Preload an image and track its load state        |
-| `useSpeechSynthesis`   | Text-to-speech, with async voice loading handled |
-| `useFileSystemAccess`  | Read **and write** real files (Chromium only)    |
-| `useSupported`         | SSR-safe one-shot feature detection              |
-| `useEventListener`     | Generic event listener with cleanup              |
-| `useTextDirection`     | Track/set text directionality                    |
-| `useTextSelection`     | Track text selection                             |
+| Composable             | Description                                       |
+| ---------------------- | ------------------------------------------------- |
+| `useClipboard`         | Copy text, with a `copied` flag                   |
+| `useClipboardItems`    | Copy and read images, HTML and other rich content |
+| `useBattery`           | Reactive Battery Status API                       |
+| `useSpeechRecognition` | Reactive Web Speech Recognition API               |
+| `useEyeDropper`        | EyeDropper API for color picking                  |
+| `useFileDialog`        | Programmatic file input dialog                    |
+| `useShare`             | Native Web Share API                              |
+| `useVibrate`           | Vibration API                                     |
+| `useWebNotification`   | Desktop notifications API                         |
+| `usePermission`        | Browser Permissions API                           |
+| `useWakeLock`          | Screen Wake Lock API                              |
+| `useFullscreen`        | Display any element fullscreen, Escape-aware      |
+| `useImage`             | Preload an image and track its load state         |
+| `useSpeechSynthesis`   | Text-to-speech, with async voice loading handled  |
+| `useFileSystemAccess`  | Read **and write** real files (Chromium only)     |
+| `useSupported`         | SSR-safe one-shot feature detection               |
+| `useEventListener`     | Generic event listener with cleanup               |
+| `useTextDirection`     | Track/set text directionality                     |
+| `useTextSelection`     | Track text selection                              |
 
 ### Browser – Appearance
 
@@ -824,7 +832,7 @@ now(); // → Date (updated every second by default)
 
 ### `useTimestamp`
 
-Reactive current timestamp in milliseconds.
+Alias of `useNow`, to be removed in 2.0. Use `useNow` in new code.
 
 ```ts
 import { useTimestamp } from '@ariefsn/svelte-use';
@@ -851,7 +859,7 @@ bp.between('sm', 'lg')(); // → boolean
 
 ### `useClipboard`
 
-Reactive clipboard read/write.
+Copy text, with a `copied` flag.
 
 ```ts
 import { useClipboard } from '@ariefsn/svelte-use';
@@ -907,15 +915,18 @@ bun run test
 
 Contributions are welcome! See [CONTRIBUTING.md](https://github.com/ariefsn/svelte-use/blob/main/CONTRIBUTING.md) for setup, conventions and the checks to run before opening a pull request.
 
+## Roadmap
+
+See [ROADMAP.md](https://github.com/ariefsn/svelte-use/blob/main/ROADMAP.md) for composables that may come next.
+
 ## Building & Publishing
 
 ```sh
 # build the library
 bun run build
-
-# publish to npm
-npm publish --access public
 ```
+
+To release, bump `version` in `package.json`, add a dated section for it to `CHANGELOG.md`, and merge to `main`. The [publish workflow](https://github.com/ariefsn/svelte-use/blob/main/.github/workflows/publish.yml) publishes to npm and creates the GitHub Release. A version that already has a tag is skipped.
 
 ## Links
 

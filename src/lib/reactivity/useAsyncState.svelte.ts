@@ -39,7 +39,12 @@ export function useAsyncState<T>(
 	let isLoading = $state(false);
 	let error = $state<unknown | null>(null);
 
+	// Plain `let`: identifies the newest call, so a slow older one cannot overwrite it.
+	let latest = 0;
+
 	async function execute(...args: any[]): Promise<T> {
+		const call = ++latest;
+
 		if (resetOnExecute) {
 			data = initial;
 		}
@@ -48,16 +53,18 @@ export function useAsyncState<T>(
 
 		try {
 			const result = typeof promise === 'function' ? await promise(...args) : await promise;
+			if (call !== latest) return result;
 			data = result;
 			isReady = true;
 			onSuccess?.(result);
 			return result;
 		} catch (e) {
+			if (call !== latest) return data;
 			error = e;
 			onError?.(e);
 			return data;
 		} finally {
-			isLoading = false;
+			if (call === latest) isLoading = false;
 		}
 	}
 

@@ -6,17 +6,15 @@
 
 	let connected = $state(false);
 
-	const { data, status, send, close } = useWebSocket<string>(
-		() => (connected ? 'wss://echo.websocket.events' : undefined),
-		{ autoReconnect: false }
-	);
-
-	$effect(() => {
-		const msg = data();
-		if (msg !== null) {
-			log = [`← ${typeof msg === 'string' ? msg : JSON.stringify(msg)}`, ...log].slice(0, 6);
+	const { status, send, close } = useWebSocket<string>(
+		() => (connected ? 'wss://ws.postman-echo.com/raw' : undefined),
+		{
+			autoReconnect: false,
+			onMessage: (msg) => {
+				log = [`← ${typeof msg === 'string' ? msg : JSON.stringify(msg)}`, ...log].slice(0, 6);
+			}
 		}
-	});
+	);
 
 	function sendMessage() {
 		if (input.trim()) {
@@ -71,5 +69,5 @@
 		</div>
 	{/if}
 
-	<p class="hint">Uses wss://echo.websocket.events — messages are echoed back</p>
+	<p class="hint">Uses wss://ws.postman-echo.com/raw — messages are echoed back</p>
 </div>

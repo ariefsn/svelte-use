@@ -1,6 +1,6 @@
 # Contributing
 
-Thanks for helping out! Bug fixes, docs corrections and new composables are all welcome. For a new composable or a larger change, please [open an issue](https://github.com/ariefsn/svelte-use/issues) first so we can agree on the API.
+Thanks for helping out! Bug fixes, docs corrections and new composables are all welcome. For a new composable or a larger change, please [open an issue](https://github.com/ariefsn/svelte-use/issues) first so we can agree on the API. Looking for something to build? See the [roadmap](ROADMAP.md).
 
 ## Setup
 

@@ -396,4 +396,29 @@ describe('useWebSocket', () => {
 		});
 		cleanup();
 	});
+
+	test('onMessage runs for every message, repeats included, but not after close', () => {
+		const onMessage = vi.fn();
+		let socket!: ReturnType<typeof useWebSocket<string>>;
+		const cleanup = $effect.root(() => {
+			socket = useWebSocket<string>(() => 'wss://example.com', { onMessage });
+		});
+		flushSync();
+		expect(onMessage).not.toHaveBeenCalled();
+
+		const ws = MockWebSocket.instances[MockWebSocket.instances.length - 1];
+		const deliver = ws.onmessage;
+		const ping = new MessageEvent('message', { data: 'ping' });
+		deliver?.(ping);
+		deliver?.(ping);
+		expect(onMessage.mock.calls).toEqual([
+			['ping', ping],
+			['ping', ping]
+		]);
+
+		socket.close();
+		deliver?.(ping);
+		expect(onMessage).toHaveBeenCalledTimes(2);
+		cleanup();
+	});
 });

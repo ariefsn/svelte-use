@@ -1,5 +1,9 @@
 // State
 export { useToggle } from './state/useToggle.svelte.js';
+export { useStepper } from './state/useStepper.svelte.js';
+export type { UseStepperOptions, UseStepperReturn } from './state/useStepper.svelte.js';
+export { useSelection } from './state/useSelection.svelte.js';
+export type { UseSelectionOptions, UseSelectionReturn } from './state/useSelection.svelte.js';
 export { useCounter } from './state/useCounter.svelte.js';
 export { usePrevious } from './state/usePrevious.svelte.js';
 export { useSorted } from './state/useSorted.svelte.js';
@@ -37,6 +41,7 @@ export type { UseHistoryStateReturn } from './state/useHistoryState.svelte.js';
 
 // Reactivity
 export { useDebounce } from './reactivity/useDebounce.svelte.js';
+export { useThrottle } from './reactivity/useThrottle.svelte.js';
 export { useWatch } from './reactivity/useWatch.svelte.js';
 export { useWhenever } from './reactivity/useWhenever.svelte.js';
 export { useCloned } from './reactivity/useCloned.svelte.js';
@@ -60,6 +65,8 @@ export { useBase64 } from './browser/storage/useBase64.svelte.js';
 // Browser – Keyboard & Scroll
 export { useScrollLock } from './browser/input/useScrollLock.svelte.js';
 export { useMagicKeys } from './browser/useMagicKeys.svelte.js';
+export { useHotkeys } from './browser/useHotkeys.svelte.js';
+export type { HotkeyBindings, UseHotkeysOptions } from './browser/useHotkeys.svelte.js';
 export { useKeyModifier } from './browser/useKeyModifier.svelte.js';
 export type { KeyModifier } from './browser/useKeyModifier.svelte.js';
 export { useScroll } from './browser/useScroll.svelte.js';
@@ -91,7 +98,10 @@ export type {
 	UseElementSizeReturn
 } from './browser/useElementSize.svelte.js';
 export { useIntersectionObserver } from './browser/useIntersectionObserver.svelte.js';
-export type { UseIntersectionObserverReturn } from './browser/useIntersectionObserver.svelte.js';
+export type {
+	UseIntersectionObserverOptions,
+	UseIntersectionObserverReturn
+} from './browser/useIntersectionObserver.svelte.js';
 export { useResizeObserver } from './browser/useResizeObserver.svelte.js';
 export type { UseResizeObserverReturn } from './browser/useResizeObserver.svelte.js';
 export { useMutationObserver } from './browser/useMutationObserver.svelte.js';
@@ -101,7 +111,7 @@ export type { UseMutationObserverReturn } from './browser/useMutationObserver.sv
 export { useGeolocation } from './browser/useGeolocation.svelte.js';
 export type { UseGeolocationReturn } from './browser/useGeolocation.svelte.js';
 export { useNetwork } from './browser/useNetwork.svelte.js';
-export type { UseNetworkReturn } from './browser/useNetwork.svelte.js';
+export type { NetworkEffectiveType, UseNetworkReturn } from './browser/useNetwork.svelte.js';
 export { useBreakpoints } from './browser/sensors/useBreakpoints.svelte.js';
 export type { UseBreakpointsReturn } from './browser/sensors/useBreakpoints.svelte.js';
 export { useBrowserLocation } from './browser/sensors/useBrowserLocation.svelte.js';
@@ -136,6 +146,9 @@ export type {
 export { useDropZone } from './browser/interaction/useDropZone.svelte.js';
 export { useElementHover } from './browser/interaction/useElementHover.svelte.js';
 export { useFocus } from './browser/interaction/useFocus.svelte.js';
+export type { UseFocusOptions } from './browser/interaction/useFocus.svelte.js';
+export { useFocusTrap } from './browser/interaction/useFocusTrap.svelte.js';
+export type { UseFocusTrapOptions } from './browser/interaction/useFocusTrap.svelte.js';
 export { useActiveElement } from './browser/interaction/useActiveElement.svelte.js';
 export type { UseActiveElementReturn } from './browser/interaction/useActiveElement.svelte.js';
 export { useLongPress } from './browser/interaction/useLongPress.svelte.js';
@@ -153,6 +166,12 @@ export { useBattery } from './browser/useBattery.svelte.js';
 export type { UseBatteryReturn } from './browser/useBattery.svelte.js';
 export { useClipboard } from './browser/useClipboard.svelte.js';
 export type { UseClipboardReturn } from './browser/useClipboard.svelte.js';
+export { useClipboardItems } from './browser/useClipboardItems.svelte.js';
+export type {
+	ClipboardContent,
+	UseClipboardItemsOptions,
+	UseClipboardItemsReturn
+} from './browser/useClipboardItems.svelte.js';
 export { useSpeechRecognition } from './browser/useSpeechRecognition.svelte.js';
 export type {
 	UseSpeechRecognitionOptions,
@@ -230,6 +249,12 @@ export { useTransition, linear, cubicInOut } from './animation/useTransition.sve
 // Async
 export { useFetch } from './async/useFetch.svelte.js';
 export type { UseFetchOptions, UseFetchReturn } from './async/useFetch.svelte.js';
+export { useResource } from './async/useResource.svelte.js';
+export type {
+	ResourceFetcher,
+	UseResourceOptions,
+	UseResourceReturn
+} from './async/useResource.svelte.js';
 export { useWebSocket } from './async/useWebSocket.svelte.js';
 export type {
 	WebSocketStatus,
@@ -293,6 +318,8 @@ export type {
 	UseStorageReturn,
 	StorageArea
 } from './browser/storage/useStorage.svelte.js';
+export { useCookie } from './browser/storage/useCookie.svelte.js';
+export type { UseCookieOptions } from './browser/storage/useCookie.svelte.js';
 
 // Element & viewport
 export { useWindowSize } from './browser/useWindowSize.svelte.js';

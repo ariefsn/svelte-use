@@ -82,4 +82,48 @@ describe('useNetwork', () => {
 
 		expect(capturedOnline).toBe(true);
 	});
+
+	test('reports connection quality and follows its changes', () => {
+		const connection = Object.assign(new EventTarget(), {
+			effectiveType: '4g',
+			downlink: 10,
+			rtt: 50,
+			saveData: false
+		});
+		Object.defineProperty(navigator, 'connection', { value: connection, configurable: true });
+
+		let net!: ReturnType<typeof useNetwork>;
+		const cleanup = $effect.root(() => {
+			net = useNetwork();
+		});
+		flushSync();
+		expect([net.effectiveType(), net.downlink(), net.rtt(), net.saveData()]).toEqual([
+			'4g',
+			10,
+			50,
+			false
+		]);
+
+		connection.effectiveType = '2g';
+		connection.dispatchEvent(new Event('change'));
+		expect(net.effectiveType()).toBe('2g');
+
+		cleanup();
+		connection.effectiveType = '3g';
+		connection.dispatchEvent(new Event('change'));
+		expect(net.effectiveType()).toBe('2g');
+		Reflect.deleteProperty(navigator, 'connection');
+	});
+
+	test('connection quality is undefined where unsupported', () => {
+		Object.defineProperty(navigator, 'connection', { value: undefined, configurable: true });
+		const cleanup = $effect.root(() => {
+			const net = useNetwork();
+			flushSync();
+			expect(net.effectiveType()).toBeUndefined();
+			expect(net.saveData()).toBeUndefined();
+		});
+		cleanup();
+		Reflect.deleteProperty(navigator, 'connection');
+	});
 });

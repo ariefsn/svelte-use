@@ -2,7 +2,7 @@ import { parseMessageData } from './internal/parseMessageData.js';
 
 export type WebSocketStatus = 'CONNECTING' | 'OPEN' | 'CLOSED';
 
-export interface UseWebSocketOptions {
+export interface UseWebSocketOptions<T = unknown> {
 	/** WebSocket sub-protocol(s) passed to the `WebSocket` constructor. */
 	protocols?: string | string[];
 	/** Automatically attempt to reconnect when the socket closes unexpectedly. Default: `false`. */
@@ -12,6 +12,8 @@ export interface UseWebSocketOptions {
 	 * `true`. Default: `1000`.
 	 */
 	reconnectInterval?: number;
+	/** Called for every message, after `data` updates. Unlike watching `data`, repeats are not missed. */
+	onMessage?: (data: T, event: MessageEvent) => void;
 }
 
 export interface UseWebSocketReturn<T> {
@@ -33,9 +35,9 @@ export interface UseWebSocketReturn<T> {
  */
 export function useWebSocket<T = unknown>(
 	url: () => string | undefined,
-	options: UseWebSocketOptions = {}
+	options: UseWebSocketOptions<T> = {}
 ): UseWebSocketReturn<T> {
-	const { protocols, autoReconnect = false, reconnectInterval = 1000 } = options;
+	const { protocols, autoReconnect = false, reconnectInterval = 1000, onMessage } = options;
 
 	let data = $state<T | null>(null);
 	let status = $state<WebSocketStatus>('CLOSED');
@@ -85,7 +87,9 @@ export function useWebSocket<T = unknown>(
 
 		ws.onmessage = (event: MessageEvent) => {
 			if (socket !== ws) return;
-			data = parseMessageData<T>(event.data);
+			const message = parseMessageData<T>(event.data);
+			data = message;
+			onMessage?.(message, event);
 		};
 
 		ws.onerror = (event: Event) => {

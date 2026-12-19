@@ -1,3 +1,9 @@
+/** Options for `useIntersectionObserver`. */
+export interface UseIntersectionObserverOptions extends IntersectionObserverInit {
+	/** Stop observing once the target has been visible, leaving `isIntersecting` `true`. Default `false`. */
+	once?: boolean;
+}
+
 /** Return value of `useIntersectionObserver`. */
 export interface UseIntersectionObserverReturn {
 	/** Reactive getter for whether the target is currently intersecting the root. */
@@ -14,12 +20,16 @@ export interface UseIntersectionObserverReturn {
  */
 export function useIntersectionObserver(
 	target: () => Element | null,
-	options?: IntersectionObserverInit
+	options: UseIntersectionObserverOptions = {}
 ): UseIntersectionObserverReturn {
+	const { once = false, ...init } = options;
+
 	let isIntersecting = $state(false);
 	let entry = $state<IntersectionObserverEntry | null>(null);
 
 	let observerRef: IntersectionObserver | null = null;
+	// Plain `let`: remembers a `once` hit across target changes.
+	let done = false;
 
 	function stop(): void {
 		if (observerRef) {
@@ -32,7 +42,7 @@ export function useIntersectionObserver(
 		if (typeof IntersectionObserver === 'undefined') return;
 
 		const el = target();
-		if (!el) return;
+		if (!el || done) return;
 
 		// Disconnect any existing observer before creating a new one
 		stop();
@@ -42,7 +52,12 @@ export function useIntersectionObserver(
 			if (!latest) return;
 			entry = latest;
 			isIntersecting = latest.isIntersecting;
-		}, options);
+
+			if (once && latest.isIntersecting) {
+				done = true;
+				stop();
+			}
+		}, init);
 
 		observerRef.observe(el);
 
