@@ -1,22 +1,18 @@
 <script lang="ts">
-	import { untrack } from 'svelte';
 	import { useEventSource } from '$lib/async/useEventSource.svelte.js';
 
 	const LIVE = 'https://sse.tools.typinks.com/api/story';
 
 	let url = $state(LIVE);
 
-	const stream = useEventSource<string>(() => url || undefined, {
-		events: ['ping']
-	});
-
-	// `data()` is the latest frame, not an accumulation, so a token stream has to be appended by the
-	// consumer.
+	// `data()` is the latest frame, not an accumulation, so a token stream is appended here.
 	let story = $state('');
-	$effect(() => {
-		const chunk = stream.data();
-		if (chunk === null) return;
-		untrack(() => (story += typeof chunk === 'string' ? chunk : JSON.stringify(chunk)));
+
+	const stream = useEventSource<string>(() => url || undefined, {
+		events: ['ping'],
+		onMessage: (chunk) => {
+			story += typeof chunk === 'string' ? chunk : JSON.stringify(chunk);
+		}
 	});
 
 	function reconnect(next: string) {

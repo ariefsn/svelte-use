@@ -7,6 +7,35 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.3.0] - 2026-12-19
+
+### Added
+
+- `useResource` — async data that reloads when a reactive source changes, with debounce, cancellation and no out-of-order responses
+- `useSelection` — multi-select state for a list, with select-all and Shift-click ranges
+- `useStepper` — move through named steps, such as a wizard
+- `useFocusTrap` — keep Tab inside an element while active, then return focus
+- `useHotkeys` — keyboard shortcuts with handlers, such as `mod+k`
+- `useCookie` — reactive cookie that the server can read too
+- `useClipboardItems` — copy and read images, HTML and other rich content
+- `useThrottle` — throttle a reactive value
+- `useWebSocket`, `useEventSource` and `useBroadcastChannel` accept `onMessage`, which runs for every message. Watching `data()` misses a text or number that arrives twice in a row
+- `useFocus` accepts `within`, to count focus on any descendant
+- `useIntersectionObserver` accepts `once`, to stop after the target has been visible
+- `useNetwork` reports `effectiveType`, `downlink`, `rtt` and `saveData` where the browser supports them
+
+### Changed
+
+- `useAsyncState` runs `onSuccess` and `onError` only for the latest call when calls overlap
+
+### Deprecated
+
+- `useTimestamp` is now an alias of `useNow` and will be removed in 2.0. The two were identical
+
+### Fixed
+
+- `useAsyncState` let a slow older call overwrite the result of a newer one
+
 ## [1.2.2] - 2026-12-06
 
 ### Fixed

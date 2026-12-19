@@ -137,4 +137,26 @@ describe('useBroadcastChannel', () => {
 		});
 		cleanup();
 	});
+
+	test('onMessage runs for every message, repeats included, but not after close', async () => {
+		const name = uniqueName();
+		const received: string[] = [];
+		let receiver!: ReturnType<typeof useBroadcastChannel<string>>;
+		let sender!: ReturnType<typeof useBroadcastChannel<string>>;
+		const cleanup = $effect.root(() => {
+			receiver = useBroadcastChannel<string>({ name, onMessage: (data) => received.push(data) });
+			sender = useBroadcastChannel<string>({ name });
+		});
+
+		sender.post('hi');
+		sender.post('hi');
+		await delivered();
+		expect(received).toEqual(['hi', 'hi']);
+
+		receiver.close();
+		sender.post('hi');
+		await delivered();
+		expect(received).toHaveLength(2);
+		cleanup();
+	});
 });

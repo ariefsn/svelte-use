@@ -99,4 +99,36 @@ describe('useAsyncState', () => {
 		expect(state.current()).toBe('data');
 		cleanup();
 	});
+
+	test('a slow older call does not overwrite a newer one', async () => {
+		const settlers: { resolve: (v: string) => void; reject: (e: Error) => void }[] = [];
+		const onSuccess = vi.fn();
+		const onError = vi.fn();
+		let state!: UseAsyncStateReturn<string>;
+		const cleanup = $effect.root(() => {
+			state = useAsyncState(
+				() => new Promise<string>((resolve, reject) => settlers.push({ resolve, reject })),
+				'initial',
+				{ immediate: false, onSuccess, onError }
+			);
+		});
+
+		const calls = [state.execute(), state.execute(), state.execute()];
+		settlers[0].resolve('old');
+		expect(await calls[0]).toBe('old');
+		expect(state.current()).toBe('initial');
+		expect(state.isLoading()).toBe(true);
+
+		settlers[2].resolve('new');
+		await calls[2];
+		settlers[1].reject(new Error('late'));
+		await calls[1];
+
+		expect(state.current()).toBe('new');
+		expect(state.error()).toBeNull();
+		expect(state.isLoading()).toBe(false);
+		expect(onSuccess.mock.calls).toEqual([['new']]);
+		expect(onError).not.toHaveBeenCalled();
+		cleanup();
+	});
 });

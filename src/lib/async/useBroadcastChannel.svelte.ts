@@ -1,9 +1,11 @@
 import { useSupported } from '../browser/useSupported.svelte.js';
 
 /** Options for `useBroadcastChannel`. */
-export interface UseBroadcastChannelOptions {
+export interface UseBroadcastChannelOptions<T = unknown> {
 	/** Channel name. Every context using the same name on the same origin shares the channel. */
 	name: string;
+	/** Called for every message, after `data` updates. Unlike watching `data`, repeats are not missed. */
+	onMessage?: (data: T, event: MessageEvent<T>) => void;
 }
 
 /** Return value of `useBroadcastChannel`. */
@@ -24,9 +26,9 @@ export interface UseBroadcastChannelReturn<T> {
 
 /** Cross-tab messaging over `BroadcastChannel`. */
 export function useBroadcastChannel<T = unknown>(
-	options: UseBroadcastChannelOptions
+	options: UseBroadcastChannelOptions<T>
 ): UseBroadcastChannelReturn<T> {
-	const { name } = options;
+	const { name, onMessage } = options;
 
 	const isSupported = useSupported(() => typeof BroadcastChannel === 'function');
 
@@ -43,6 +45,7 @@ export function useBroadcastChannel<T = unknown>(
 		channel.onmessage = (message: MessageEvent<T>) => {
 			// Structured clone already produced the value — no parsing.
 			data = message.data;
+			onMessage?.(message.data, message);
 		};
 
 		channel.onmessageerror = (message: MessageEvent) => {

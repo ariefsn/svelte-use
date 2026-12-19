@@ -4,13 +4,15 @@ import { parseMessageData } from './internal/parseMessageData.js';
 export type EventSourceStatus = 'CONNECTING' | 'OPEN' | 'CLOSED';
 
 /** Options for `useEventSource`. */
-export interface UseEventSourceOptions {
+export interface UseEventSourceOptions<T = unknown> {
 	/** Send cookies and HTTP auth to a cross-origin endpoint. Default `false`. */
 	withCredentials?: boolean;
 	/** Named events to subscribe to, in addition to the default unnamed one. Default `[]`. */
 	events?: readonly string[];
 	/** Connect as soon as the URL resolves. Set `false` to wait for `open()`. Default `true`. */
 	immediate?: boolean;
+	/** Called for every message, after `data` updates. Unlike watching `data`, repeats are not missed. */
+	onMessage?: (data: T, event: MessageEvent<string>) => void;
 }
 
 /** Return value of `useEventSource`. */
@@ -39,9 +41,9 @@ export interface UseEventSourceReturn<T> {
  */
 export function useEventSource<T = unknown>(
 	url: () => string | undefined,
-	options: UseEventSourceOptions = {}
+	options: UseEventSourceOptions<T> = {}
 ): UseEventSourceReturn<T> {
-	const { withCredentials = false, events = [], immediate = true } = options;
+	const { withCredentials = false, events = [], immediate = true, onMessage } = options;
 
 	let data = $state<T | null>(null);
 	let event = $state<string | null>(null);
@@ -63,7 +65,9 @@ export function useEventSource<T = unknown>(
 	function handleMessage(name: string, message: MessageEvent<string>): void {
 		event = name;
 		lastEventId = message.lastEventId || null;
-		data = parseMessageData<T>(message.data);
+		const payload = parseMessageData<T>(message.data);
+		data = payload;
+		onMessage?.(payload, message);
 	}
 
 	function openSource(resolvedUrl: string): void {

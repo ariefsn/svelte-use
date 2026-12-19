@@ -20,7 +20,9 @@ const constructors: Record<string, () => unknown> = {
 			() => {}
 		),
 	useClipboard: () => lib.useClipboard(),
+	useClipboardItems: () => lib.useClipboardItems(),
 	useColorMode: () => lib.useColorMode(),
+	useCookie: () => lib.useCookie('ssr-probe', 'light'),
 	useCssVar: () => lib.useCssVar('--probe'),
 	useDocumentVisibility: () => lib.useDocumentVisibility(),
 	useDraggable: () => lib.useDraggable(null),
@@ -31,7 +33,9 @@ const constructors: Record<string, () => unknown> = {
 	useFileDialog: () => lib.useFileDialog(),
 	useFileSystemAccess: () => lib.useFileSystemAccess(),
 	useFocus: () => lib.useFocus(() => null),
+	useFocusTrap: () => lib.useFocusTrap(() => null),
 	useFullscreen: () => lib.useFullscreen(),
+	useHotkeys: () => lib.useHotkeys({ 'mod+k': () => {} }),
 	useIdle: () => lib.useIdle(),
 	useIndexedDB: () => lib.useIndexedDB('ssr-probe', 'notes'),
 	useInfiniteScroll: () =>
@@ -47,6 +51,11 @@ const constructors: Record<string, () => unknown> = {
 	useNetwork: () => lib.useNetwork(),
 	useOnline: () => lib.useOnline(),
 	usePageLeave: () => lib.usePageLeave(),
+	useResource: () =>
+		lib.useResource(
+			() => 1,
+			async (id) => id
+		),
 	useScriptTag: () => lib.useScriptTag('/ssr-probe.js'),
 	useScroll: () => lib.useScroll(),
 	useScrollLock: () => lib.useScrollLock(),
@@ -100,6 +109,28 @@ describe('SSR safety', () => {
 	test('useStorage falls back to the initial value', () => {
 		const store = lib.useStorage('ssr-probe-key', 42);
 		expect(store.value).toBe(42);
+	});
+
+	test('useCookie uses the initial value, and set() does not touch document', () => {
+		const theme = lib.useCookie('ssr-probe-cookie', 'light');
+		expect(theme.value).toBe('light');
+		expect(() => theme.set('dark')).not.toThrow();
+		expect(theme.value).toBe('dark');
+	});
+
+	test('useResource does not fetch and reports its initial value', () => {
+		let calls = 0;
+		const resource = lib.useResource(
+			() => 1,
+			async (id) => {
+				calls += 1;
+				return id;
+			},
+			{ initial: 42 }
+		);
+		expect(resource.current()).toBe(42);
+		expect(resource.isLoading()).toBe(false);
+		expect(calls).toBe(0);
 	});
 
 	test('useTitle reports the initial title rather than reading document', () => {

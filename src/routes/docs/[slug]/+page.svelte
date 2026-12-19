@@ -46,6 +46,14 @@
 	import DemoUseWindowSize from './demos/use-window-size.svelte';
 	import DemoUseRafFn from './demos/use-raf-fn.svelte';
 	import DemoUseStorage from './demos/use-storage.svelte';
+	import DemoUseResource from './demos/use-resource.svelte';
+	import DemoUseSelection from './demos/use-selection.svelte';
+	import DemoUseStepper from './demos/use-stepper.svelte';
+	import DemoUseThrottle from './demos/use-throttle.svelte';
+	import DemoUseHotkeys from './demos/use-hotkeys.svelte';
+	import DemoUseCookie from './demos/use-cookie.svelte';
+	import DemoUseFocusTrap from './demos/use-focus-trap.svelte';
+	import DemoUseClipboardItems from './demos/use-clipboard-items.svelte';
 	import DemoUseSupported from './demos/use-supported.svelte';
 	import DemoUseUntil from './demos/use-until.svelte';
 	import DemoUseBase64 from './demos/use-base64.svelte';
@@ -176,6 +184,14 @@
 		'use-window-size': DemoUseWindowSize,
 		'use-raf-fn': DemoUseRafFn,
 		'use-storage': DemoUseStorage,
+		'use-resource': DemoUseResource,
+		'use-selection': DemoUseSelection,
+		'use-stepper': DemoUseStepper,
+		'use-throttle': DemoUseThrottle,
+		'use-hotkeys': DemoUseHotkeys,
+		'use-cookie': DemoUseCookie,
+		'use-focus-trap': DemoUseFocusTrap,
+		'use-clipboard-items': DemoUseClipboardItems,
 		'use-supported': DemoUseSupported,
 		'use-until': DemoUseUntil,
 		'use-parallax': DemoUseParallax,

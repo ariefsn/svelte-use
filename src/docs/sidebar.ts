@@ -1,5 +1,5 @@
 /** The release whose additions are badged "new" in the sidebar. */
-export const NEW_IN_VERSION = '1.2.0';
+export const NEW_IN_VERSION = '1.3.0';
 
 export interface SidebarItem {
 	label: string;
@@ -43,6 +43,7 @@ const groups: SidebarGroup[] = [
 			{ label: 'useFetch', slug: 'use-fetch', since: '1.0.0' },
 			{ label: 'useWebSocket', slug: 'use-web-socket', since: '1.0.0' },
 			{ label: 'useAsyncState', slug: 'use-async-state', since: '1.1.0' },
+			{ label: 'useResource', slug: 'use-resource', since: '1.3.0' },
 			{ label: 'useEventSource', slug: 'use-event-source', since: '1.2.0' },
 			{ label: 'useBroadcastChannel', slug: 'use-broadcast-channel', since: '1.2.0' },
 			{ label: 'useAsyncQueue', slug: 'use-async-queue', since: '1.2.0' }
@@ -77,13 +78,16 @@ const groups: SidebarGroup[] = [
 			{ label: 'useHistoryState', slug: 'use-history-state', since: '1.1.0' },
 			{ label: 'useStateMachine', slug: 'use-state-machine', since: '1.2.0' },
 			{ label: 'useOffsetPagination', slug: 'use-offset-pagination', since: '1.2.0' },
-			{ label: 'useConfirmDialog', slug: 'use-confirm-dialog', since: '1.2.0' }
+			{ label: 'useConfirmDialog', slug: 'use-confirm-dialog', since: '1.2.0' },
+			{ label: 'useStepper', slug: 'use-stepper', since: '1.3.0' },
+			{ label: 'useSelection', slug: 'use-selection', since: '1.3.0' }
 		]
 	},
 	{
 		title: 'Reactivity',
 		items: [
 			{ label: 'useDebounce', slug: 'use-debounce', since: '1.0.0' },
+			{ label: 'useThrottle', slug: 'use-throttle', since: '1.3.0' },
 			{ label: 'useWatch', slug: 'use-watch', since: '1.1.0' },
 			{ label: 'useWhenever', slug: 'use-whenever', since: '1.1.0' },
 			{ label: 'useUntil', slug: 'use-until', since: '1.2.0' },
@@ -94,6 +98,7 @@ const groups: SidebarGroup[] = [
 		title: 'Browser - Keyboard & Scroll',
 		items: [
 			{ label: 'useMagicKeys', slug: 'use-magic-keys', since: '1.0.0' },
+			{ label: 'useHotkeys', slug: 'use-hotkeys', since: '1.3.0' },
 			{ label: 'useKeyModifier', slug: 'use-key-modifier', since: '1.0.0' },
 			{ label: 'useScroll', slug: 'use-scroll', since: '1.0.0' },
 			{ label: 'useScrollLock', slug: 'use-scroll-lock', since: '1.0.0' },
@@ -146,6 +151,7 @@ const groups: SidebarGroup[] = [
 		title: 'Browser - Storage',
 		items: [
 			{ label: 'useStorage', slug: 'use-storage', since: '1.2.0' },
+			{ label: 'useCookie', slug: 'use-cookie', since: '1.3.0' },
 			{ label: 'useLocalStorage', slug: 'use-local-storage', since: '1.0.0' },
 			{ label: 'useIndexedDB', slug: 'use-indexed-db', since: '1.0.0' },
 			{ label: 'useBase64', slug: 'use-base64', since: '1.0.0' },
@@ -160,6 +166,7 @@ const groups: SidebarGroup[] = [
 			{ label: 'useDropZone', slug: 'use-drop-zone', since: '1.0.0' },
 			{ label: 'useElementHover', slug: 'use-element-hover', since: '1.0.0' },
 			{ label: 'useFocus', slug: 'use-focus', since: '1.0.0' },
+			{ label: 'useFocusTrap', slug: 'use-focus-trap', since: '1.3.0' },
 			{ label: 'useActiveElement', slug: 'use-active-element', since: '1.1.0' },
 			{ label: 'useLongPress', slug: 'use-long-press', since: '1.1.0' },
 			{ label: 'useStartTyping', slug: 'use-start-typing', since: '1.1.0' },
@@ -231,6 +238,7 @@ const groups: SidebarGroup[] = [
 		title: 'Web APIs',
 		items: [
 			{ label: 'useClipboard', slug: 'use-clipboard', since: '1.0.0' },
+			{ label: 'useClipboardItems', slug: 'use-clipboard-items', since: '1.3.0' },
 			{ label: 'useBattery', slug: 'use-battery', since: '1.0.0' },
 			{ label: 'useSpeechRecognition', slug: 'use-speech-recognition', since: '1.0.0' },
 			{ label: 'useEyeDropper', slug: 'use-eye-dropper', since: '1.1.0' },

@@ -256,4 +256,31 @@ describe('useEventSource', () => {
 
 		expect(source.close).toHaveBeenCalled();
 	});
+
+	test('onMessage runs for every message, named and repeated, but not after close', () => {
+		const onMessage = vi.fn();
+		let stream!: ReturnType<typeof useEventSource<string>>;
+		const cleanup = $effect.root(() => {
+			stream = useEventSource<string>(() => '/sse', { events: ['tick'], onMessage });
+		});
+		flushSync();
+		expect(onMessage).not.toHaveBeenCalled();
+
+		const es = instances[instances.length - 1];
+		const message = new MessageEvent<string>('message', { data: 'hi' });
+		const tick = new MessageEvent<string>('tick', { data: 'hi' });
+		es.onmessage?.(message);
+		es.onmessage?.(message);
+		es.dispatchEvent(tick);
+		expect(onMessage.mock.calls).toEqual([
+			['hi', message],
+			['hi', message],
+			['hi', tick]
+		]);
+
+		stream.close();
+		es.onmessage?.(message);
+		expect(onMessage).toHaveBeenCalledTimes(3);
+		cleanup();
+	});
 });

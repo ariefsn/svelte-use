@@ -22,4 +22,15 @@
 			>
 		</div>
 	</div>
+
+	<div class="row">
+		<span class="label">effectiveType</span>
+		<span class="value">{net.effectiveType() ?? 'not supported'}</span>
+	</div>
+	<div class="row">
+		<span class="label">downlink</span>
+		<span class="value">
+			{net.downlink() === undefined ? 'not supported' : `${net.downlink()} Mbps`}
+		</span>
+	</div>
 </div>

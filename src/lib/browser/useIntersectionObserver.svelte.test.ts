@@ -266,4 +266,26 @@ describe('useIntersectionObserver', () => {
 
 		el.remove();
 	});
+
+	test('once stops after the first time the target is visible', () => {
+		let el = $state(document.createElement('div'));
+		let result!: ReturnType<typeof useIntersectionObserver>;
+		const cleanup = $effect.root(() => {
+			result = useIntersectionObserver(() => el, { once: true });
+		});
+		flushSync();
+		const count = MockIntersectionObserver.instances.length;
+		const observer = MockIntersectionObserver.instances[count - 1];
+
+		observer.trigger(false);
+		expect(observer.disconnect).not.toHaveBeenCalled();
+		observer.trigger(true);
+		expect(observer.disconnect).toHaveBeenCalled();
+		expect(result.isIntersecting()).toBe(true);
+
+		el = document.createElement('div');
+		flushSync();
+		expect(MockIntersectionObserver.instances).toHaveLength(count);
+		cleanup();
+	});
 });
