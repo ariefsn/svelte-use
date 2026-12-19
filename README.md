@@ -18,6 +18,15 @@
     <img src="https://img.shields.io/badge/Svelte-5-FF3E00?logo=svelte&logoColor=white" alt="Svelte 5" />
     <img src="https://img.shields.io/badge/TypeScript-first-3178C6?logo=typescript&logoColor=white" alt="TypeScript" />
   </p>
+
+  <p>
+    <a href="https://svelte-use.ariefsn.dev">Docs</a> ·
+    <a href="#installation">Installation</a> ·
+    <a href="#utilities">Utilities</a> ·
+    <a href="#composable-reference">Reference</a> ·
+    <a href="#developing">Developing</a> ·
+    <a href="#contributing">Contributing</a>
+  </p>
 </div>
 
 ---
@@ -893,6 +902,10 @@ To run tests:
 ```sh
 bun run test
 ```
+
+## Contributing
+
+Contributions are welcome! See [CONTRIBUTING.md](https://github.com/ariefsn/svelte-use/blob/main/CONTRIBUTING.md) for setup, conventions and the checks to run before opening a pull request.
 
 ## Building & Publishing
 
