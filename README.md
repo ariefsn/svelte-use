@@ -796,9 +796,12 @@ Run a callback on an interval in a Svelte component. The interval starts automat
 	import { useInterval } from '@ariefsn/svelte-use';
 
 	let ticks = $state(0);
-	const { pause, resume } = useInterval(() => {
-		ticks += 1;
-	}, () => 1000);
+	const { pause, resume } = useInterval(
+		() => {
+			ticks += 1;
+		},
+		() => 1000
+	);
 </script>
 
 <p>Ticks: {ticks}</p>
